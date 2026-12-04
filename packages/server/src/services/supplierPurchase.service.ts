@@ -56,13 +56,14 @@ export async function getPurchaseById(id: string): Promise<SupplierPurchaseDocum
  * deja el unitCost de cada línea como costPrice vigente de la variante y
  * recalcula su precio de venta con la configuración de precios del negocio
  * (margen + redondeo hacia arriba, ver settings.service.ts) si está activada.
- * `autoPrice: false` lo desactiva siempre: lo usa la
- * importación de facturas, donde el usuario decide el precio línea por línea.
+ * `updatePricing: false` hace que no toque ni costo ni precio: lo usa la
+ * importación de facturas, donde el usuario decide línea por línea si se
+ * actualiza cada uno.
  */
 export async function createPurchase(
   input: CreatePurchaseInput,
   createdBy: string,
-  options: { autoPrice?: boolean } = {},
+  options: { updatePricing?: boolean } = {},
 ): Promise<SupplierPurchaseHydratedDocument> {
   if (input.idempotencyKey) {
     const existing = await SupplierPurchase.findOne({ idempotencyKey: input.idempotencyKey });
@@ -128,8 +129,10 @@ export async function createPurchase(
   // de esta compra y, salvo que el caller diga lo contrario, el precio de venta
   // se recalcula con el margen por defecto. Si un SKU se repite en la compra,
   // gana la última línea.
+  if (options.updatePricing === false) return purchase;
+
   const pricing = await getPricingSettings();
-  const autoPrice = options.autoPrice !== false && pricing.autoPriceOnPurchase;
+  const autoPrice = pricing.autoPriceOnPurchase;
   await Product.bulkWrite(
     items.map((item) => ({
       updateOne: {
