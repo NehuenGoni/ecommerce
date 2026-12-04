@@ -15,7 +15,7 @@ export interface VariantPricingUpdate {
  * futuro historial de cambios de precio (modelo `PriceChange`, v3) sin
  * tocar a los callers.
  *
- * `reference` (el id de la importación que originó el cambio) todavía no
+ * `_reference` (el id de la importación que originó el cambio) todavía no
  * se persiste en ningún lado -- no existe el equivalente a StockMovement
  * para precios -- pero se recibe desde ya para no tener que romper esta
  * firma cuando ese modelo exista.
@@ -23,7 +23,7 @@ export interface VariantPricingUpdate {
  * Devuelve false si el producto/SKU no existe, sin tirar error: el caller
  * (invoiceImport.service.ts) decide si eso es un fallo real.
  */
-export async function applyVariantPricing(update: VariantPricingUpdate, reference: string): Promise<boolean> {
+export async function applyVariantPricing(update: VariantPricingUpdate, _reference: string): Promise<boolean> {
   const set: Record<string, number> = {};
   if (update.costPrice !== undefined) set["variants.$.costPrice"] = update.costPrice;
   if (update.price !== undefined) set["variants.$.price"] = update.price;

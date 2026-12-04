@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# Un push nuevo al mismo PR/rama cancela la corrida anterior en curso.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, tests y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 20: la misma versión que corre en producción (Dockerfile).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # El binario de MongoDB que baja mongodb-memory-server para los tests del server.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # server y client importan @growshop/shared desde su dist/.
+      - name: Build shared
+        run: npm run build:shared
+
+      - name: Lint server
+        run: npm run lint:server
+
+      - name: Lint client
+        run: npm run lint:client
+
+      - name: Tests (shared, server, client)
+        run: npm test
+
+      - name: Build completo
+        run: npm run build
