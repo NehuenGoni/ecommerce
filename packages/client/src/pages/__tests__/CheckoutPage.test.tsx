@@ -98,7 +98,7 @@ describe("CheckoutPage", () => {
 
     await waitFor(() => expect(screen.getByText("Finalizar compra")).toBeInTheDocument());
 
-    const cashRadio = screen.getByRole("radio", { name: /efectivo en entrega\/retiro/i });
+    const cashRadio = screen.getByRole("radio", { name: /efectivo en entrega/i });
     const mercadoEnviosRadio = screen.getByRole("radio", { name: /mercado envíos/i });
 
     expect(cashRadio).not.toBeDisabled();
@@ -106,6 +106,6 @@ describe("CheckoutPage", () => {
     mercadoEnviosRadio.click();
 
     await waitFor(() => expect(cashRadio).toBeDisabled());
-    expect(screen.getByText(/solo está disponible con envío en moto o retiro/i)).toBeInTheDocument();
+    expect(screen.getByText(/solo está disponible con envío en moto/i)).toBeInTheDocument();
   });
 });
